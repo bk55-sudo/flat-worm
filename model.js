@@ -450,7 +450,7 @@ function makeModel(box, ui) {
     sun.intensity = on ? 0 : mode == 'doll' ? 1.5 : 3.2; lampE.forEach(([m, d, e]) => m.color.copy(on ? e : d)); lampM.emissive.copy(on ? emE : emD); setDecor(decor);
     const k = on ? 'e' : 'd', q = on ? 'd' : 'e'; envs[q] = new Map(mats.map(m => [m, m.envMap])); if (envs[k]) envs[k].forEach((e, m) => { m.envMap = e; }); else probes(); dirty = 3; };
   let wantN = false; const dusk = on => { wantN = on; return (on ? loadDusk() : Promise.resolve()).then(() => { if (on == wantN && on != night) setNight(on); }); };
-  const ready = Promise.all(wait).then(() => { probes(); });
+  const ready = Promise.all(wait).then(() => { if (!window.EVENING_ONLY) probes(); });
   // выгрузка сцены для трассировщика (нужна только при подготовке модели)
   const dump = e => { const L = e ? lampsE : lamps;
     const ch = [], u32 = (...a) => ch.push(new Uint32Array(a)), f32 = a => ch.push(new Float32Array(a)); u32(0x32304d4c, list.length, L.length, LMW, LMH);
