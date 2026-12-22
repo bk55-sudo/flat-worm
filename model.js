@@ -559,7 +559,7 @@ function makeModel(box, ui) {
   // глаз привыкает к свету: на террасе темнее, в прихожей светлее
   const exposure = () => { const EX = night ? EN : ED; return mode == 'doll' ? EX.doll : me.x > W + .1 || me.z < -.1 ? EX.out : me.x > 6.8 && me.z > 3.7 ? EX.bath : me.h > 2 ? EX.up : me.z > 4.3 ? EX.hall : EX.in; }, EN = { doll: .62, out: .62, bath: .25, up: .56, hall: .52, in: .5 }, ED = { doll: 1.15, out: .66, bath: .6, up: 1.9, hall: 1.5, in: 1.75 };
   function frame_(t) {
-    requestAnimationFrame(frame_); const dt = Math.min(.05, (t - last) / 1000); last = t; if (!vis) return; if (mode == 'walk') step(dt); if (dirty <= 0 && (!post || acc >= ACC)) return; if (dirty > 0) { dirty--; acc = 0; }
+    requestAnimationFrame(frame_); const dt = Math.min(.05, (t - last) / 1000); last = t; if (!vis) return; if (mode == 'walk') step(dt); if (dirty <= 0 && (!post || acc >= ACC || window.PACE)) return; if (dirty > 0) { dirty--; acc = 0; }
     if (mode == 'walk') { cam.position.set(me.x, me.h + EYE, me.z); cam.rotation.set(me.pitch, me.yaw, 0, 'YXZ'); ui.me(me); }
     else { const narrow = Math.max(1, 1.15 / cam.aspect), d = doll.d * narrow, cy = doll.lvl == 'low' ? .6 : 2, cx = 6.3; cam.position.set(cx - Math.sin(doll.a) * Math.cos(doll.e) * d, cy + Math.sin(doll.e) * d, 2.2 - Math.cos(doll.a) * Math.cos(doll.e) * d); cam.lookAt(cx, cy, 2.2); }
     const xt = exposure(); if (!expo || calm) expo = xt; else if (Math.abs(xt - expo) > .004) { expo += (xt - expo) * Math.min(1, dt * 3.5); dirty = Math.max(dirty, 1); } R.toneMappingExposure = expo;
@@ -571,7 +571,7 @@ function makeModel(box, ui) {
   new MutationObserver(() => mode == 'doll' && setMode('doll')).observe(document.documentElement, { attributes: true }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => mode == 'doll' && setMode('doll'));
   setMode('doll', 'all'); requestAnimationFrame(frame_);
   return {
-    go, ready, decor: on => setDecor(on), dusk, doll: l => setMode('doll', l), zoom: k => { if (mode == 'doll') { doll.d = Math.min(30, Math.max(8, doll.d * k)); dirty = 2; } }, hold: (k, on) => { if (on) { if (mode != 'walk') return; keys[k] = 1; path = want = null; } else delete keys[k]; dirty = 2; },
+    go, ready, decor: on => setDecor(on), dusk, doll: l => setMode('doll', l), zoom: k => { if (mode == 'doll') { doll.d = Math.min(30, Math.max(8, doll.d * k)); dirty = 2; } }, nudge: () => { dirty = Math.max(dirty, 1); }, hold: (k, on) => { if (on) { if (mode != 'walk') return; keys[k] = 1; path = want = null; } else delete keys[k]; dirty = 2; },
     plan: (x, z, up) => { const h = up ? F : x > W || z < 0 ? T : 0, f = floorAt(x, z, h); if (f !== null && !blocked(x, z, f)) { if (mode == 'doll') { [me.x, me.z, me.h] = [x, z, f]; setMode('walk'); } else walkTo([x, z, f]); } },
     test: () => ({ clear, route, NODES, STOPS, EDGES, me, blocked, floorAt, get busy() { return !!path || !!want; }, info: R.info, shot() { cam.position.set(me.x, me.h + EYE, me.z); cam.rotation.set(me.pitch, me.yaw, 0, 'YXZ'); R.toneMappingExposure = expo = exposure(); acc = 0; do draw(); while (post && acc < ACC); return cv; }, EN, ED, dump, probes, ready, buckets, miss, solids, uB, sun, R, scene, cam, charts, lm: () => [LMW, LMH], draw, post })
   };

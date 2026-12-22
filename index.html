@@ -27,7 +27,7 @@
 // в счётчик всегда один адрес страницы, что бы ни стояло после «?»
 window.goatcounter = { path: () => location.pathname }; window.EVENING_ONLY = true;
 {
-const FILES = [["three128.js?v=6d5cc9e4", 1143038, 229667], ["photos.js?v=f9e70012", 999896, 757459], ["light.js?v=c064e686", 1600235, 841847], ["kit.js?v=8ab1eff2", 8170, 3323], ["model.js?v=82aedc4c", 111130, 38213], ["guest.js?v=022f1fe0", 77983, 27243]];
+const FILES = [["three128.js?v=eb854986", 603445, 148739], ["photos.js?v=f9e70012", 999896, 757459], ["light.js?v=c064e686", 1600235, 841847], ["kit.js?v=8ab1eff2", 8170, 3323], ["model.js?v=16ff120a", 111191, 38232], ["guest.js?v=1905934e", 78714, 27594]];
 const $ = q => document.querySelector(q), wait = ms => new Promise(r => setTimeout(r, ms)); let t = 0, w = null, M = null, state = 'load';
 const say = (s, ms = 4500) => { $('#msg').textContent = s; $('#msg').hidden = false; clearTimeout(t); if (ms) t = setTimeout(() => $('#msg').hidden = true, ms); };
 const seen = new Set(), track = (path, title) => { const g = window.goatcounter; if (seen.has(path) || !g || !g.count) return; seen.add(path); g.count({ path, title, event: true }); };

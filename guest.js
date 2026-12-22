@@ -265,7 +265,7 @@ window.Guest = (M3, kind) => {
     for (let i = 0; i < GN * 8; i++) { const p = gp(i / (GN * 8 - 1)); w.set([p.x, p.y, p.z], i * 3); if (i % 8 == 4) { m4.makeTranslation(p.x, p.y - .15, p.z); bulbs.setMatrixAt(i / 8 | 0, m4); } } wire.attributes.position.needsUpdate = bulbs.instanceMatrix.needsUpdate = true;
   };
 
-  const kick = () => M3.hold('z', 0), h = new T3.Vector2(); let on = false, k = 0, last = 0, run = 0, look = 0, done = null, teaseT = -1, jolt = 0, held = false, bye = false;
+  const kick = () => { window.PACE = run > 0; M3.nudge ? M3.nudge() : M3.hold('z', 0); }, h = new T3.Vector2(); let on = false, k = 0, last = 0, run = 0, look = 0, done = null, teaseT = -1, jolt = 0, held = false, bye = false;
   const stage = t.R.domElement; stage.addEventListener('pointerdown', () => { look = 0; held = true; }); addEventListener('pointerup', () => held = false); addEventListener('pointercancel', () => held = false); stage.addEventListener('keydown', () => look = 0);
   const fin = () => { if (done) { const d = done; done = null; d(); } }, start = () => { G.visible = true; if (!run) { last = performance.now(); run = requestAnimationFrame(tick); } };
   const TK = isU ? .46 : isB ? .50 : isD ? .48 : isN ? .40 : isP ? .46 : isL ? .57 : .62; // докуда высовывается, когда дразнит
@@ -273,14 +273,18 @@ window.Guest = (M3, kind) => {
   const SZ = small ? 768 : 1024, HF = isW || isL ? 12 : 7.2, sm = new T3.WebGLRenderTarget(SZ, SZ, { minFilter: T3.NearestFilter, magFilter: T3.NearestFilter }), sc2 = new T3.Scene(), kc = new T3.OrthographicCamera(-HF, HF, HF, -HF, .1, 60); sm.depthTexture = new T3.DepthTexture(SZ, SZ, T3.UnsignedIntType); U.shT.value = sm.depthTexture; U.shB.value.set(HF * .0045, (solo ? .17 : .34) / (2 * HF), 60 / (solo ? .11 : .25)); sc2.autoUpdate = false; sc2.children.push(G); sc2.overrideMaterial = new T3.MeshDepthMaterial({ side: T3.DoubleSide }); kc.layers.set(3);
   G.traverse(o => { if (o.isMesh && o.material.isShaderMaterial && !o.material.transparent) o.layers.enable(3); });
   const shadows = () => { const c = solo ? V(16.3, isU ? 5 : 2.6, -9.4) : V(0, 0, 0).setFromMatrixPosition(head.matrix); G.updateMatrixWorld(); kc.position.copy(c).addScaledVector(KEY, 30); kc.lookAt(c); kc.updateMatrixWorld(); U.shM.value.multiplyMatrices(kc.projectionMatrix, kc.matrixWorldInverse); const R = t.R, o = R.getRenderTarget(), ac = R.autoClear; R.autoClear = true; R.setRenderTarget(sm); R.render(sc2, kc); R.setRenderTarget(o); R.autoClear = ac; };
-  const tick = now => { run = requestAnimationFrame(tick); const dt = Math.min(.1, (now - last) / 1000); if (now - last < 30 && k >= 1 && on) return; last = now; if (document.hidden) return;
+  const LITE = window.LITE = window.LITE || { n: 0 }; let avg = 16, late = 0, odd = false;
+  const lite = n => { LITE.n = n; avg = 16; late = 0; if (n == 1 && t.R.getPixelRatio() > 1.2) { t.R.setPixelRatio(Math.max(1, t.R.getPixelRatio() * .75)); t.draw(); } };
+  const tick = now => { run = requestAnimationFrame(tick); const dt = Math.min(.1, (now - last) / 1000); if (now - last < (k >= 1 && on ? 30 : 10)) return; const gap = now - last; last = now; if (document.hidden) return;
+    // слабое устройство: сначала меньше точек, потом тени через кадр; уровень держится до конца визита
+    if (gap < 400) { avg += (Math.min(gap, 120) - avg) * .1; late = avg > 46 ? late + 1 : Math.max(0, late - .2); if (late > 15 && LITE.n < 2) lite(LITE.n + 1); }
     pk = Math.max(0, pk - dt * 4); if (fT >= 0 && (fT += dt) > FUN) fT = -1; if (on) k = cl(k + dt / 6.5); else if (bye) { k = cl(k - dt / 3.2); if (!k) bye = false; } else if (teaseT >= 0) { teaseT += dt; k = TK * ss(0, 2.2, teaseT) * ss(4.0, 2.7, teaseT); if (teaseT > 4) { teaseT = -1; k = 0; } } else k = 0;
     jolt = Math.max(0, jolt - dt); U.time.value += dt; const g = solo ? ss(.12, 1, k) : ss(.18, 1, k), sh = calm ? 0 : Math.max(on ? ss(0, .12, k) * ss(1, .72, k) : teaseT >= 0 ? ss(0, .3, teaseT) * ss(3.6, 2.2, teaseT) * .8 : 0, Math.min(1, jolt * 2.5), isW ? fu(1.3, 1.45, 2.0, 2.8) : 0, bye ? .5 * ss(0, .3, k) * ss(1, .8, k) : 0);
     U.dust.value = ss(0, .45, k) * (isW ? 1 : isU ? .2 : isL ? .4 : .62); S.k.value = on || bye ? ss(.1, .8, k) : 0; pu.rise.value = ss(.05, .3, k) * (isU ? .12 : 1) * mix(1, solo ? .22 : isL ? .12 : .45, ss(isN ? .35 : .75, isN ? .6 : 1, k)) * (on || bye ? 1 : solo ? .15 : isL ? .3 : .65); if (isW) pu.rise.value = Math.max(pu.rise.value, fu(1.3, 1.7, 2.4, 4)); t.R.getDrawingBufferSize(h); pu.ph.value = h.y / 2 / Math.tan(cam.fov * PI / 360);
     sign.visible = on || bye; sign.position.y = TY + .84 - 1.7 * (1 - ss(.55, .8, k)) + .12 * Math.sin(PI * ss(.72, .9, k));
     pose(g, calm ? 2 : U.time.value); const a = sh * (isU ? .006 : .022), T0 = U.time.value * 38; scene.position.set(Math.sin(T0) * a, Math.sin(T0 * 1.31 + 1) * a, Math.sin(T0 * .83 + 2) * a);
-    shadows(); if (look > 0) { look -= dt; const e = Math.min(1, dt * 1.6); me.yaw += Math.atan2(Math.sin(AIM[0] - me.yaw), Math.cos(AIM[0] - me.yaw)) * e; me.pitch += (AIM[1] - me.pitch) * e; }
-    kick(); if (on && k >= 1) { fin(); if (calm) { cancelAnimationFrame(run); run = 0; } } if (!on && !bye && teaseT < 0 && jolt <= 0) { cancelAnimationFrame(run); run = 0; G.visible = false; scene.position.set(0, 0, 0); fin(); kick(); } };
+    if (LITE.n < 2 || (odd = !odd)) shadows(); if (look > 0) { look -= dt; const e = Math.min(1, dt * 1.6); me.yaw += Math.atan2(Math.sin(AIM[0] - me.yaw), Math.cos(AIM[0] - me.yaw)) * e; me.pitch += (AIM[1] - me.pitch) * e; }
+    kick(); if (on && k >= 1) { fin(); if (calm) { cancelAnimationFrame(run); run = 0; kick(); } } if (!on && !bye && teaseT < 0 && jolt <= 0) { cancelAnimationFrame(run); run = 0; G.visible = false; scene.position.set(0, 0, 0); fin(); kick(); } };
   const AIM = [-.43, .075];
   const wait = () => { fin(); return new Promise(ok => done = ok); };
   // куда тыкают: круг вокруг головы на экране
