@@ -31,6 +31,8 @@
 const $ = q => document.querySelector(q), wait = ms => new Promise(r => setTimeout(r, ms)); let t = 0, w = null, M = null, state = 'load';
 const say = (s, ms = 4500) => { $('#msg').textContent = s; $('#msg').hidden = false; clearTimeout(t); if (ms) t = setTimeout(() => $('#msg').hidden = true, ms); };
 const seen = new Set(), track = (path, title) => { const g = window.goatcounter; if (seen.has(path) || !g || !g.count) return; seen.add(path); g.count({ path, title, event: true }); };
+// ?f — ссылка от «Показать другу»: отмечаем приход и убираем метку из адреса, чтобы визит считался на ту же страницу
+if (new URLSearchParams(location.search).has('f')) { history.replaceState(null, '', location.pathname); let n = 0; const i = setInterval(() => { if (window.goatcounter?.count) track('guest-friend', 'Гость: пришли по ссылке от друга'); if (seen.has('guest-friend') || ++n > 60) clearInterval(i); }, 500); }
 // гость: выпадает случайно и запоминается на этом устройстве; ?k=potato|liz|worm — посмотреть конкретного
 const WHO = { potato: { p: 45, n: 'картофелина', s: 'Ко мне на террасу пришла картофелина', a: 'Говорят, городу нужен талисман. Он уже ищет жильё', b: 'К вам пришла картофелина. А к другу кто?' }, liz: { p: 45, n: 'веретеница', s: 'Ко мне на террасу приползла веретеница', a: 'В Уручье нашли двух. Третья у нас', b: 'К вам приползла веретеница. А к другу кто?' }, worm: { p: 10, n: 'червь', s: 'Ко мне на террасу вылез червь', a: 'Договор аренды он не подписывал', b: 'Вам достался червь, редкий гость. А другу?' } };
 const pick = () => { const q = new URLSearchParams(location.search).get('k'); if (WHO[q]) return q; try { const s = localStorage.getItem('guest'); if (WHO[s]) return s; } catch { } let x = Math.random() * 100, k = 'worm'; for (const i in WHO) { if (x < WHO[i].p) { k = i; break; } x -= WHO[i].p; } try { localStorage.setItem('guest', k); } catch { } return k; };
@@ -43,7 +45,7 @@ try { M = window.M3 = makeModel($('#stage'), { mode() { }, me(p) { $('#back').hi
 if (w) {
  home(); $('#back').onclick = home; $('#go').onclick = () => show('tap');
  $('#flat').onclick = () => track('guest-' + kind + '-flat', 'Гость ' + me.n + ': перешли к квартире'); $('#skip').onclick = () => track('guest-skip', 'Гость: сразу к квартире');
- $('#share').onclick = async () => { track('guest-' + kind + '-share', 'Гость ' + me.n + ': показали другу'); const url = location.origin + location.pathname; try { if (navigator.share) await navigator.share({ title: document.title, text: me.s + '. А к тебе кто?', url }); else { await navigator.clipboard.writeText(url); say('Ссылка скопирована. Отправьте другу', 0); } } catch (e) { if (e.name != 'AbortError') say(url, 0); } };
+ $('#share').onclick = async () => { track('guest-' + kind + '-share', 'Гость ' + me.n + ': показали другу'); const url = location.origin + location.pathname + '?f'; try { if (navigator.share) await navigator.share({ title: document.title, text: me.s + '. А к тебе кто?', url }); else { await navigator.clipboard.writeText(url); say('Ссылка скопирована. Отправьте другу', 0); } } catch (e) { if (e.name != 'AbortError') say(url, 0); } };
  run().catch(e => { console.error(e); say('Не загрузилось. Проверьте интернет и обновите страницу', 0); });
 }
 }</script><script data-goatcounter="https://ikoo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
