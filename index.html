@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><title>Терраса 28 м² с видом на закат</title><meta name="description" content="Поставьте галочку «Кто там?»"><meta property="og:type" content="website"><meta property="og:title" content="Терраса 28 м² с видом на закат"><meta property="og:description" content="Поставьте галочку «Кто там?»"><meta property="og:url" content="https://bk55-sudo.github.io/flat-worm/"><meta property="og:image" content="https://bk55-sudo.github.io/flat-worm/cover.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@600&family=Golos+Text:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#2b2320;color:#fff;font:500 16px/1.35 "Golos Text",system-ui,sans-serif}
+[hidden]{display:none!important}:focus-visible{outline:3px solid #ff9a4d;outline-offset:3px}
+#stage{position:fixed;inset:0}#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#stage canvas:active{cursor:grabbing}
+#msg{position:absolute;z-index:2;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:#1c1919e0;padding:10px 16px;border-radius:10px;pointer-events:none;text-align:center;width:max-content;max-width:calc(100% - 24px)}
+#bar{position:absolute;z-index:2;left:12px;right:12px;bottom:calc(16px + var(--b));display:flex;gap:10px;justify-content:center;flex-wrap:wrap;pointer-events:none}#bar>*{pointer-events:auto}
+#who,#bar a,#back{display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:12px 22px;border-radius:12px;font:inherit}
+#who{background:#fff;color:#2a1510;font:600 20px/1.2 Geologica,"Golos Text",sans-serif;cursor:pointer;user-select:none;-webkit-user-select:none}#who input{width:24px;height:24px;margin:0;accent-color:#64202f;cursor:pointer}#who:focus-within{outline:3px solid #ff9a4d;outline-offset:3px}#who[aria-disabled=true]{opacity:.6}
+#bar a{background:#64202f;color:#fff;text-decoration:none}#bar a:hover{background:#7a2a3b}#back{position:absolute;z-index:2;left:12px;top:calc(16px + env(safe-area-inset-top,0px));background:#1c1919e0;color:#fff;border:0;min-height:44px;padding:8px 16px;cursor:pointer}
+@media(max-width:560px){#bar{flex-direction:column;align-items:stretch;gap:8px}#who,#bar a{justify-content:center}#bar a{min-height:48px;padding:10px 16px}#back{top:calc(66px + env(safe-area-inset-top,0px))}}
+</style></head><body>
+<main id="stage"><p id="msg" role="status" style="margin:0">Открываем террасу…</p><button id="back" hidden>Вернуться на террасу</button>
+<div id="bar"><label id="who" aria-disabled="true"><input type="checkbox" disabled>Кто там?</label><a href="https://bk55-sudo.github.io/flat-terrace/" id="flat">Посмотреть квартиру без червя</a></div></main>
+<script src="three128.js?v=6d5cc9e4"></script>
+<script src="brick.js?v=8cbea8b7"></script>
+<script src="textures.js?v=e70c3f78"></script>
+<script src="bake.js?v=5f10f4f6"></script>
+<script src="kit.js?v=8ab1eff2"></script>
+<script src="model.js?v=ed5df526"></script>
+<script src="worm.js?v=7b9f0bc7"></script>
+<script>{
+const $ = q => document.querySelector(q), who = $('#who input'); let t = 0, w = null, M = null;
+const say = (s, ms = 4500) => { $('#msg').textContent = s; $('#msg').hidden = false; clearTimeout(t); if (ms) t = setTimeout(() => $('#msg').hidden = true, ms); };
+const seen = new Set(), track = (path, title) => { const g = window.goatcounter; if (seen.has(path) || !g || !g.count) return; seen.add(path); g.count({ path, title, event: true }); };
+const flat = on => $('#flat').textContent = on ? 'Посмотреть квартиру без червя' : 'Посмотреть квартиру';
+const home = () => { M.go('terrace', true); const me = M.test().me; [me.yaw, me.pitch] = w.AIM; me.pitch -= .1; M.hold('z', 0); };
+flat(false);
+try { M = window.M3 = makeModel($('#stage'), { mode() { }, me(p) { $('#back').hidden = p.x > 10.2; } }); w = window.WORM = Worm(M); } catch (e) { console.error(e); say('Этот браузер не смог показать 3D. Попробуйте свежий Chrome, Safari или Firefox', 0); }
+if (w) {
+ home(); $('#back').onclick = home; who.checked = false;
+ M.ready.then(() => { who.disabled = false; $('#who').setAttribute('aria-disabled', false); say('Тяните, чтобы осмотреться'); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = 'dusk.js'; document.head.append(l); });
+ who.onchange = async () => { const on = who.checked; track(on ? 'worm-on' : 'worm-off', on ? 'Червь: поставили галочку' : 'Червь: сняли галочку'); try {
+   if (on) { say('Секунду, солнце садится…', 0); await M.dusk(true); if (!who.checked) return; flat(true); if ($('#back').hidden == false) home(); say('Чувствуете? Пол дрожит'); await w.set(true); if (who.checked) say('Договор аренды он не подписывал', 6000); }
+   else if (w.on) { say('Уходит. Песок за собой не убрал'); await w.set(false); if (!who.checked) { flat(false); await M.dusk(false); } } else { await M.dusk(false); $('#msg').hidden = true; }
+  } catch (e) { console.error(e); who.checked = false; say('Не загрузилось. Проверьте интернет и попробуйте ещё раз'); } };
+ $('#flat').onclick = () => track('worm-flat', 'Червь: перешли к квартире');
+}
+}</script><script data-goatcounter="https://ikoo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
