@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow"><title>Терраса 28 м² с видом на закат</title><meta name="description" content="Поставьте галочку «Кто там?»"><meta property="og:type" content="website"><meta property="og:title" content="Терраса 28 м² с видом на закат"><meta property="og:description" content="Поставьте галочку «Кто там?»"><meta property="og:url" content="https://bk55-sudo.github.io/flat-worm/"><meta property="og:image" content="https://bk55-sudo.github.io/flat-worm/cover.jpg">
+<meta name="robots" content="noindex,nofollow"><title>Терраса 28 м² с видом на закат</title><meta name="description" content="К каждому приходит кто-то свой. Откройте и посмотрите, кто к вам"><meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="Кто пришёл на мою террасу?"><meta property="og:description" content="К каждому приходит кто-то свой. Откройте и посмотрите, кто к вам"><meta property="og:url" content="https://bk55-sudo.github.io/flat-worm/"><meta property="og:image" content="https://bk55-sudo.github.io/flat-worm/cover.jpg?v=326014d4"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Терраса на закате, из-за перил кто-то выглядывает"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Кто пришёл на мою террасу?"><meta name="twitter:description" content="К каждому приходит кто-то свой. Откройте и посмотрите, кто к вам"><meta name="twitter:image" content="https://bk55-sudo.github.io/flat-worm/cover.jpg?v=326014d4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@600&family=Golos+Text:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--b:env(safe-area-inset-bottom,0px)}
@@ -9,36 +9,42 @@
 #stage{position:fixed;inset:0}#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#stage canvas:active{cursor:grabbing}
 #msg{position:absolute;z-index:2;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:#1c1919e0;padding:10px 16px;border-radius:10px;pointer-events:none;text-align:center;width:max-content;max-width:calc(100% - 24px)}
 #bar{position:absolute;z-index:2;left:12px;right:12px;bottom:calc(16px + var(--b));display:flex;gap:10px;justify-content:center;flex-wrap:wrap;pointer-events:none}#bar>*{pointer-events:auto}
-#who,#bar a,#back{display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:12px 22px;border-radius:12px;font:inherit}
-#who{background:#fff;color:#2a1510;font:600 20px/1.2 Geologica,"Golos Text",sans-serif;cursor:pointer;user-select:none;-webkit-user-select:none}#who input{width:24px;height:24px;margin:0;accent-color:#64202f;cursor:pointer}#who:focus-within{outline:3px solid #ff9a4d;outline-offset:3px}#who[aria-disabled=true]{opacity:.6}
-#bar a{background:#64202f;color:#fff;text-decoration:none}#bar a:hover{background:#7a2a3b}#back{position:absolute;z-index:2;left:12px;top:calc(16px + env(safe-area-inset-top,0px));background:#1c1919e0;color:#fff;border:0;min-height:44px;padding:8px 16px;cursor:pointer}
-@media(max-width:560px){#bar{flex-direction:column;align-items:stretch;gap:8px}#who,#bar a{justify-content:center}#bar a{min-height:48px;padding:10px 16px}#back{top:calc(66px + env(safe-area-inset-top,0px))}}
+#stage canvas{opacity:0;transition:opacity .9s}#stage.ok canvas{opacity:1}
+#bar button,#bar a,#back,#skip{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:12px 26px;border-radius:12px;font:600 18px/1.2 Geologica,"Golos Text",sans-serif;border:0;cursor:pointer;text-decoration:none}
+#go{background:#fff;color:#2a1510;font-size:22px!important;min-height:64px!important;box-shadow:0 6px 28px #0008}#go.shake{animation:sh .5s linear}@keyframes sh{0%,100%{transform:none}15%{transform:translate(-5px,2px) rotate(-1.2deg)}35%{transform:translate(5px,-2px) rotate(1.2deg)}55%{transform:translate(-4px,1px) rotate(-.8deg)}75%{transform:translate(3px,-1px) rotate(.6deg)}}
+#flat{background:#ff9a4d;color:#2a1510}#share{background:#fff;color:#2a1510}#bar .in{animation:up .5s ease-out}@keyframes up{from{opacity:0;transform:translateY(24px)}}
+#back,#skip{position:absolute;z-index:2;min-height:44px;padding:8px 14px;font:500 15px/1.2 "Golos Text",system-ui,sans-serif;background:#1c1919b8;color:#fff}#back{left:12px;top:calc(76px + env(safe-area-inset-top,0px))}#skip{right:12px;bottom:calc(12px + var(--b))}
+#msg{font-size:18px;font-weight:600}
+@media(max-width:560px){#bar{flex-direction:column;align-items:stretch;gap:8px}#stage:not(.done) #bar{bottom:calc(72px + var(--b))}#skip{left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){#go.shake,#bar .in{animation:none}}
 </style></head><body>
 <main id="stage"><p id="msg" role="status" style="margin:0">Открываем террасу…</p><button id="back" hidden>Вернуться на террасу</button>
-<div id="bar"><label id="who" aria-disabled="true"><input type="checkbox" disabled>Кто там?</label><a href="https://bk55-sudo.github.io/flat-terrace/" id="flat">Посмотреть квартиру без червя</a></div></main>
+<div id="bar"><button id="go" hidden>Посмотреть, кто там</button><a id="flat" href="https://bk55-sudo.github.io/flat-terrace/" hidden>Посмотреть квартиру</a><button id="share" hidden>Показать другу</button></div><a id="skip" href="https://bk55-sudo.github.io/flat-terrace/">Сразу к квартире</a></main>
 <script src="three128.js?v=6d5cc9e4"></script>
 <script src="brick.js?v=8cbea8b7"></script>
 <script src="textures.js?v=e70c3f78"></script>
 <script src="bake.js?v=5f10f4f6"></script>
 <script src="kit.js?v=8ab1eff2"></script>
 <script src="model.js?v=ed5df526"></script>
-<script src="worm.js?v=7b9f0bc7"></script>
+<script src="guest.js?v=e9dca3df"></script>
 <script>{
-const $ = q => document.querySelector(q), who = $('#who input'); let t = 0, w = null, M = null;
+const $ = q => document.querySelector(q), wait = ms => new Promise(r => setTimeout(r, ms)); let t = 0, w = null, M = null, state = 'load';
 const say = (s, ms = 4500) => { $('#msg').textContent = s; $('#msg').hidden = false; clearTimeout(t); if (ms) t = setTimeout(() => $('#msg').hidden = true, ms); };
 const seen = new Set(), track = (path, title) => { const g = window.goatcounter; if (seen.has(path) || !g || !g.count) return; seen.add(path); g.count({ path, title, event: true }); };
-const flat = on => $('#flat').textContent = on ? 'Посмотреть квартиру без червя' : 'Посмотреть квартиру';
-const home = () => { M.go('terrace', true); const me = M.test().me; [me.yaw, me.pitch] = w.AIM; me.pitch -= .1; M.hold('z', 0); };
-flat(false);
-try { M = window.M3 = makeModel($('#stage'), { mode() { }, me(p) { $('#back').hidden = p.x > 10.2; } }); w = window.WORM = Worm(M); } catch (e) { console.error(e); say('Этот браузер не смог показать 3D. Попробуйте свежий Chrome, Safari или Firefox', 0); }
+// гость: выпадает случайно и запоминается на этом устройстве; ?k=potato|liz|worm — посмотреть конкретного
+const WHO = { potato: { p: 45, n: 'картофелина', s: 'Ко мне на террасу пришла картофелина', a: 'Говорят, городу нужен талисман. Он уже ищет жильё', b: 'К вам пришла картофелина. А к другу кто?' }, liz: { p: 45, n: 'веретеница', s: 'Ко мне на террасу приползла веретеница', a: 'В Уручье нашли двух. Третья у нас', b: 'К вам приползла веретеница. А к другу кто?' }, worm: { p: 10, n: 'червь', s: 'Ко мне на террасу вылез червь', a: 'Договор аренды он не подписывал', b: 'Вам достался червь, редкий гость. А другу?' } };
+const pick = () => { const q = new URLSearchParams(location.search).get('k'); if (WHO[q]) return q; try { const s = localStorage.getItem('guest'); if (WHO[s]) return s; } catch { } let x = Math.random() * 100, k = 'worm'; for (const i in WHO) { if (x < WHO[i].p) { k = i; break; } x -= WHO[i].p; } try { localStorage.setItem('guest', k); } catch { } return k; };
+const kind = pick(), me = WHO[kind];
+const home = () => { M.go('terrace', true); const m = M.test().me; [m.yaw, m.pitch] = w.AIM; if (state != 'done') m.pitch -= .05; M.hold('z', 0); };
+const show = async how => { if (state == 'show' || state == 'done' || state == 'load') return; state = 'show'; track('guest-' + kind + '-' + how, 'Гость ' + me.n + ': ' + (how == 'tap' ? 'нажали кнопку' : 'вышел сам')); $('#go').hidden = true; if (how == 'tap' && !$('#back').hidden) home(); say('Кажется, к нам идут', 0); await w.show(); state = 'done'; $('#stage').classList.add('done'); say(me.a, 0); $('#skip').hidden = true; $('#flat').hidden = $('#share').hidden = false; $('#flat').className = $('#share').className = 'in'; await wait(4500); say(me.b, 0); };
+const nudge = () => { if (state != 'ask') return; w.jolt(); const g = $('#go'); g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); };
+const run = async () => { await M.ready; await M.dusk(true); home(); $('#stage').classList.add('ok'); $('#msg').hidden = true; state = 'calm'; await wait(1800); if (state != 'calm') return; const p = w.tease(); await wait(2600); if (state != 'calm') return; state = 'ask'; say('Вы это видели?', 0); $('#go').hidden = false; $('#go').className = 'in'; await p; await wait(3500); nudge(); await wait(2500); nudge(); await wait(3000); show('auto'); };
+try { M = window.M3 = makeModel($('#stage'), { mode() { }, me(p) { $('#back').hidden = p.x > 10.2; } }); w = window.GUEST = Guest(M, kind); } catch (e) { console.error(e); say('Этот браузер не смог показать 3D. Попробуйте свежий Chrome, Safari или Firefox', 0); }
 if (w) {
- home(); $('#back').onclick = home; who.checked = false;
- M.ready.then(() => { who.disabled = false; $('#who').setAttribute('aria-disabled', false); say('Тяните, чтобы осмотреться'); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = 'dusk.js'; document.head.append(l); });
- who.onchange = async () => { const on = who.checked; track(on ? 'worm-on' : 'worm-off', on ? 'Червь: поставили галочку' : 'Червь: сняли галочку'); try {
-   if (on) { say('Секунду, солнце садится…', 0); await M.dusk(true); if (!who.checked) return; flat(true); if ($('#back').hidden == false) home(); say('Чувствуете? Пол дрожит'); await w.set(true); if (who.checked) say('Договор аренды он не подписывал', 6000); }
-   else if (w.on) { say('Уходит. Песок за собой не убрал'); await w.set(false); if (!who.checked) { flat(false); await M.dusk(false); } } else { await M.dusk(false); $('#msg').hidden = true; }
-  } catch (e) { console.error(e); who.checked = false; say('Не загрузилось. Проверьте интернет и попробуйте ещё раз'); } };
- $('#flat').onclick = () => track('worm-flat', 'Червь: перешли к квартире');
+ home(); $('#back').onclick = home; $('#go').onclick = () => show('tap');
+ $('#flat').onclick = () => track('guest-' + kind + '-flat', 'Гость ' + me.n + ': перешли к квартире'); $('#skip').onclick = () => track('guest-skip', 'Гость: сразу к квартире');
+ $('#share').onclick = async () => { track('guest-' + kind + '-share', 'Гость ' + me.n + ': показали другу'); const url = location.origin + location.pathname; try { if (navigator.share) await navigator.share({ title: document.title, text: me.s + '. А к тебе кто?', url }); else { await navigator.clipboard.writeText(url); say('Ссылка скопирована. Отправьте другу', 0); } } catch (e) { if (e.name != 'AbortError') say(url, 0); } };
+ run().catch(e => { console.error(e); say('Не загрузилось. Проверьте интернет и обновите страницу', 0); });
 }
 }</script><script data-goatcounter="https://ikoo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body></html>
