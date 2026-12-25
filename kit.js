@@ -1,9 +1,9 @@
-// Набор форм и подготовка сетки к запечённому свету. Единицы — метры.
+// Shape kit and mesh preparation for baked light. Units are metres.
 const Kit = T3 => {
   const build = (pos, uv, idx, nor) => { const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T3.Float32BufferAttribute(uv, 2)); g.setIndex(idx); if (nor) g.setAttribute('normal', new T3.Float32BufferAttribute(nor, 3)); else g.computeVertexNormals(); return g; };
-  // грани должны смотреть наружу: проверяем по объёму, плоские листы кладём лицом вверх
+  // faces must point outwards: check by volume, lay flat sheets face up
   const out_ = (g, closed) => { const P = g.attributes.position, I = g.index, c = [0, 0, 0], at = i => [P.getX(i) - c[0], P.getY(i) - c[1], P.getZ(i) - c[2]]; for (let i = 0; i < P.count; i++) { c[0] += P.getX(i) / P.count; c[1] += P.getY(i) / P.count; c[2] += P.getZ(i) / P.count; } let vol = 0, up = 0; for (let t = 0; t < I.count; t += 3) { const a = at(I.getX(t)), b = at(I.getX(t + 1)), d = at(I.getX(t + 2)); vol += a[0] * (b[1] * d[2] - b[2] * d[1]) + a[1] * (b[2] * d[0] - b[0] * d[2]) + a[2] * (b[0] * d[1] - b[1] * d[0]); up += (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]); } if (closed ? vol < 0 : up < 0) { for (let t = 0; t < I.count; t += 3) { const q = I.getX(t + 1); I.setX(t + 1, I.getX(t + 2)); I.setX(t + 2, q); } g.computeVertexNormals(); } return g; };
-  // скруглённый ящик; puff — насколько грани «надуты», как у подушек
+  // rounded box; puff — how "inflated" the faces are, as on cushions
   const rb = (sx, sy, sz, r = .02, puff = 0, seg = .12, n = 2) => {
     const h = [sx / 2, sy / 2, sz / 2]; r = Math.min(r, ...h); const pf = Array.isArray(puff) ? puff : [puff, puff, puff], pos = [], uv = [], idx = [], nor = [];
     const line = a => { const I = h[a] - r, o = []; for (let k = n; k > 0; k--) o.push(-(I + r * Math.tan(k / n * Math.PI / 4))); const m = Math.max(1, Math.round(2 * I / seg)); for (let i = 0; i <= m; i++) o.push(-I + 2 * I * i / m); for (let k = 1; k <= n; k++) o.push(I + r * Math.tan(k / n * Math.PI / 4)); return o; };
@@ -17,7 +17,7 @@ const Kit = T3 => {
     }
     return build(pos, uv, idx, pf.some(Boolean) ? null : nor);
   };
-  // поверхность по формуле f(u,v) → [x,y,z]; su/sv — размер в метрах для текстуры; cu/cv — замкнута
+  // surface from a formula f(u,v) → [x,y,z]; su/sv — size in metres for the texture; cu/cv — closed
   const surf = (nu, nv, f, su = 1, sv = 1, cu, cv) => {
     const pos = [], uv = [], idx = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { pos.push(...f(i / nu, j / nv)); uv.push(i / nu * su, j / nv * sv); }
     for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = i * (nv + 1) + j, b = a + nv + 1; idx.push(a, b, b + 1, a, b + 1, a + 1); }
@@ -27,7 +27,7 @@ const Kit = T3 => {
   const tube = (pts, r, rs = 6, seg) => new T3.TubeGeometry(new T3.CatmullRomCurve3(pts.map(p => new T3.Vector3(...p))), seg || Math.max(6, pts.length * 4), r, rs);
   const lathe = (p, n = 24) => { const g = new T3.LatheGeometry(p.map(q => new T3.Vector2(...q)), n); return out_(g, 1); };
 
-  // Режем крупные грани по сетке, чтобы свет лежал плавно, и склеиваем одинаковые вершины
+  // Split large faces on a grid so light falls smoothly, then merge identical vertices
   const R4 = x => Math.round(x * 1e4) / 1e4;
   const tess = (geo, mat, step, world, cuts, mask) => {
     const P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv, I = geo.index, nm = new T3.Matrix3().getNormalMatrix(mat), v = new T3.Vector3(), V = [];
@@ -56,7 +56,7 @@ const Kit = T3 => {
     if (world) for (const p of out) { const x = Math.abs(p[3]), y = Math.abs(p[4]), z = Math.abs(p[5]); [p[6], p[7]] = y > x && y > z ? [p[0], -p[2]] : x > z ? [-p[2], p[1]] : [p[0], p[1]]; if (world == 2) [p[6], p[7]] = [p[7], p[6]]; }
     return { v: out, idx };
   };
-  // подушка: два полотна, сшитых по краю; уголки торчат, у швов лёгкие складки
+  // cushion: two sheets sewn along the edge; corners stick out, slight folds near the seams
   const pil = (sx, sy, t, full = .42, n = 22, k = 0, pinch = .07) => { const pos = [], uv = [], idx = []; for (const s of [1, -1]) { const b = pos.length / 3; for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) { const e = x => Math.sin(x * Math.PI / 2), u = e(i / n * 2 - 1), v = e(j / n * 2 - 1), h = Math.max(0, (1 - u * u) * (1 - v * v)), w = .010 * Math.sin((u * 5 + v * 3) * 1.7 + k) * h + .012 * Math.sin((u - v) * 7 + k * 2) * h * (1 - h), x = u * sx / 2 * (1 - pinch * (1 - v * v)), y = v * sy / 2 * (1 - pinch * (1 - u * u)); pos.push(x, y, s * (t / 2 * h ** full + w * (t / .14))); uv.push(x, y); } for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const a = b + i * (n + 1) + j, c = a + n + 1; s > 0 ? idx.push(a, c, c + 1, a, c + 1, a + 1) : idx.push(a, c + 1, c, a, a + 1, c + 1); } } return build(pos, uv, idx); };
   return { rb, surf, tube, lathe, tess, pil };
 };
